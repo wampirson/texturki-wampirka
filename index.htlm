@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Texturki Wampirka</title>
+<style>
+:root {
+  --bg:#080d09;
+  --panel:#111b13;
+  --green:#55f582;
+  --muted:#9bad9f;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:white;
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:20px 7%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #203426;
+  background:#0d150f;
+}
+.logo {font-size:21px;font-weight:900;color:var(--green)}
+button,.btn {
+  background:var(--green);
+  color:#071009;
+  border:0;
+  padding:11px 17px;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  text-decoration:none;
+}
+button:hover,.btn:hover {filter:brightness(1.12)}
+.hero {
+  text-align:center;
+  padding:75px 20px 45px;
+  background:radial-gradient(ellipse at top,#193923 0%,#080d09 70%);
+}
+.hero h1 {font-size:clamp(34px,6vw,58px);margin:0 0 12px}
+.hero h1 span {color:var(--green)}
+.hero p {color:var(--muted)}
+main {max-width:1100px;margin:auto;padding:30px 20px}
+.toolbar {display:flex;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+input,select,textarea {
+  background:#17231a;
+  color:white;
+  border:1px solid #304735;
+  padding:12px;
+  border-radius:8px;
+  width:100%;
+  font:inherit;
+}
+.toolbar input {flex:1;min-width:180px}
+.toolbar select {width:auto;min-width:140px}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(235px,1fr));
+  gap:20px;
+}
+.card {
+  background:var(--panel);
+  border:1px solid #263d2b;
+  border-radius:13px;
+  overflow:hidden;
+}
+.card img {
+  width:100%;height:155px;object-fit:cover;
+  background:#1c2b20;
+}
+.card-content {padding:16px}
+.card h3 {margin:0 0 8px}
+.meta {font-size:12px;color:var(--green)}
+.description {color:var(--muted);font-size:14px;min-height:38px}
+.actions {display:flex;gap:8px;flex-wrap:wrap}
+.admin {
+  display:none;
+  background:#111b13;
+  border:1px solid #31583b;
+  padding:22px;
+  border-radius:13px;
+  margin-bottom:30px;
+}
+.admin h2 {color:var(--green)}
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.full {grid-column:1/-1}
+.form-grid label {font-size:13px;color:var(--muted)}
+.form-grid label input,.form-grid label textarea,
+.form-grid label select {margin-top:6px}
+.empty {
+  text-align:center;
+  padding:50px 15px;
+  color:var(--muted);
+  grid-column:1/-1;
+}
+footer {
+  text-align:center;
+  padding:30px;
+  margin-top:50px;
+  color:var(--muted);
+  border-top:1px solid #203426;
+}
+@media(max-width:550px) {
+  .form-grid {grid-template-columns:1fr}
+  .full {grid-column:auto}
+  header {padding:17px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🧛 TEXTURKI WAMPIRKA</div>
+  <button onclick="toggleAdmin()">⚙ Panel admina</button>
+</header>
+
+<section class="hero">
+  <h1>Twój Minecraft.<br><span>Twój styl.</span></h1>
+  <p>Znajdź swoje ulubione texture packi do Minecraft Java Edition!</p>
+</section>
+
+<main>
+  <section class="admin" id="admin">
+    <h2>⚙ Panel administratora</h2>
+    <p>Dodawaj nowe paczki do katalogu.</p>
+    <form id="packForm" class="form-grid">
+      <input type="hidden" id="editId">
+
+      <label>Nazwa paczki
+        <input id="name" required placeholder="Np. Wampirek PvP">
+      </label>
+
+      <label>Rozdzielczość
+        <select id="resolution">
+          <option>16x</option>
+          <option>32x</option>
+          <option>64x</option>
+          <option>128x</option>
+          <option>256x</option>
+        </select>
+      </label>
+
+      <label>Kategoria
+        <select id="category">
+          <option>PvP</option>
+          <option>Survival</option>
+          <option>Realistic</option>
+          <option>Faithful</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <label>Wersja Minecraft
+        <input id="version" placeholder="Np. 1.21.4" required>
+      </label>
+
+      <label class="full">Link do grafiki
+        <input id="image" type="url" placeholder="https://...">
+      </label>
+
+      <label class="full">Link do pobrania ZIP
+        <input id="download" type="url" required placeholder="https://...">
+      </label>
+
+      <label class="full">Opis paczki
+        <textarea id="description" rows="3" placeholder="Opisz swoją paczkę..."></textarea>
+      </label>
+
+      <div class="full actions">
+        <button type="submit" id="saveButton">+ Dodaj paczkę</button>
+        <button type="button" onclick="resetForm()" style="background:#293a2d;color:white">Wyczyść</button>
+      </div>
+    </form>
+  </section>
+
+  <h2>🔥 Biblioteka texture packów</h2>
+
+  <div class="toolbar">
+    <input id="search" placeholder="🔍 Szukaj paczki..." oninput="render()">
+    <select id="filter" onchange="render()">
+      <option value="">Wszystkie kategorie</option>
+      <option>PvP</option>
+      <option>Survival</option>
+      <option>Realistic</option>
+      <option>Faithful</option>
+      <option>Other</option>
+    </select>
+  </div>
+
+  <div class="grid" id="packs"></div>
+</main>
+
+<footer>
+  <div class="logo">TEXTURKI WAMPIRKA 🧛</div>
+  <p>Strona fanowska poświęcona Minecraft Java Edition.</p>
+  <small>Minecraft jest znakiem towarowym Mojang Studios.</small>
+</footer>
+
+<script>
+let packs = JSON.parse(localStorage.getItem("wampirek_packs") || "[]");
+let adminOpen = false;
+
+function save() {
+  localStorage.setItem("wampirek_packs", JSON.stringify(packs));
+}
+
+function toggleAdmin() {
+  adminOpen = !adminOpen;
+  document.getElementById("admin").style.display =
+    adminOpen ? "block" : "none";
+  if (adminOpen) {
+    document.getElementById("admin").scrollIntoView({behavior:"smooth"});
+  }
+}
+
+function safeText(value) {
+  const el = document.createElement("div");
+  el.textContent = value || "";
+  return el.innerHTML;
+}
+
+function validUrl(value) {
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function render() {
+  const query = document.getElementById("search").value.toLowerCase();
+  const category = document.getElementById("filter").value;
+  const container = document.getElementById("packs");
+
+  const filtered = packs.filter(p =>
+    (p.name + " " + p.description).toLowerCase().includes(query) &&
+    (!category || p.category === category)
+  );
+
+  if (!filtered.length) {
+    container.innerHTML =
+      '<div class="empty">📦<h3>Brak texture packów</h3><p>Dodaj pierwszą paczkę w panelu administratora!</p></div>';
+    return;
+  }
+
+  container.innerHTML = filtered.map(p => `
+    <article class="card">
+      <img src="${validUrl(p.image) ? safeText(p.image) : ''}"
+           alt="${safeText(p.name)}"
+           onerror="this.style.display='none'">
+      <div class="card-content">
+        <h3>${safeText(p.name)}</h3>
+        <div class="meta">${safeText(p.category)} · ${safeText(p.resolution)} · Minecraft ${safeText(p.version)}</div>
+        <p class="description">${safeText(p.description)}</p>
+        <div class="actions">
+          <a class="btn" href="${validUrl(p.download) ? safeText(p.download) : '#'}"
+             target="_blank" rel="noopener noreferrer">⬇ Pobierz</a>
+          ${adminOpen ? `
+            <button onclick="editPack('${p.id}')">Edytuj</button>
+            <button style="background:#a93636;color:white"
+              onclick="deletePack('${p.id}')">Usuń</button>
+          ` : ''}
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+document.getElementById("packForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const image = document.getElementById("image").value.trim();
+  const download = document.getElementById("download").value.trim();
+
+  if (!validUrl(download) || (image && !validUrl(image))) {
+    alert("Podaj poprawne linki HTTP lub HTTPS.");
+    return;
+  }
+
+  const id = document.getElementById("editId").value;
+
+  const pack = {
+    id: id || String(Date.now()),
+    name: document.getElementById("name").value.trim(),
+    resolution: document.getElementById("resolution").value,
+    category: document.getElementById("category").value,
+    version: document.getElementById("version").value.trim(),
+    image,
+    download,
+    description: document.getElementById("description").value.trim()
+  };
+
+  if (id) {
+    packs = packs.map(p => p.id === id ? pack : p);
+  } else {
+    packs.unshift(pack);
+  }
+
+  save();
+  resetForm();
+  render();
+  alert("Paczka została zapisana!");
+});
+
+function editPack(id) {
+  const p = packs.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById("editId").value = p.id;
+  document.getElementById("name").value = p.name;
+  document.getElementById("resolution").value = p.resolution;
+  document.getElementById("category").value = p.category;
+  document.getElementById("version").value = p.version;
+  document.getElementById("image").value = p.image;
+  document.getElementById("download").value = p.download;
+  document.getElementById("description").value = p.description;
+  document.getElementById("saveButton").textContent = "Zapisz zmiany";
+  document.getElementById("admin").scrollIntoView({behavior:"smooth"});
+}
+
+function deletePack(id) {
+  if (!confirm("Czy na pewno usunąć tę paczkę?")) return;
+  packs = packs.filter(p => p.id !== id);
+  save();
+  render();
+}
+
+function resetForm() {
+  document.getElementById("packForm").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("saveButton").textContent = "+ Dodaj paczkę";
+}
+
+render();
+</script>
+</body>
+</html>
